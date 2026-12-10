@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"petal-market","appId":"1:265478489375:android:5fb73c1e7cca2fb1a5dc2a","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"petal-market","configurations":{"android":"1:265478489375:android:5fb73c1e7cca2fb1a5dc2a","ios":"1:265478489375:ios:5c00d3ee8772efc3a5dc2a"}}}}}}

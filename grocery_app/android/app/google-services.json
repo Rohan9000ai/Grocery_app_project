@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "265478489375",
+    "project_id": "petal-market",
+    "storage_bucket": "petal-market.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:265478489375:android:5fb73c1e7cca2fb1a5dc2a",
+        "android_client_info": {
+          "package_name": "com.petalmarket.grocery_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAXN0168x7SeRmfD_Tou_R-r3VNIpCyB4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

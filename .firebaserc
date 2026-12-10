@@ -1,0 +1,7 @@
+cat > .firebaserc << 'EOF'
+{
+  "projects": {
+    "default": "petal-market"
+  }
+}
+EOF
