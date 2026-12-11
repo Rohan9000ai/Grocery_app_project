@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// PLACEHOLDER RULES (Day 1 only).
+// Any logged-in user can read and write. We replace this with real
+// role-based rules before adding real data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// PLACEHOLDER RULES (Day 1 only).
+// Logged-in users can read, nobody can upload yet.
+// Admin-only uploads are added when we build the image upload feature.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
