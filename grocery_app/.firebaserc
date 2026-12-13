@@ -1,7 +1,6 @@
-cat > .firebaserc << 'EOF'
-{
+echo '{
   "projects": {
     "default": "petal-market"
   }
-}
-EOF
+}' > .firebaserc
+cat .firebaserc

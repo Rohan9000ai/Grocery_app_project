@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -56,7 +53,6 @@ class DefaultFirebaseOptions {
     projectId: 'petal-market',
     storageBucket: 'petal-market.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBtQRWYuDPNDCe4lnXjoAtlQ45fUxhWFpw',
     appId: '1:265478489375:ios:5c00d3ee8772efc3a5dc2a',
@@ -64,5 +60,14 @@ class DefaultFirebaseOptions {
     projectId: 'petal-market',
     storageBucket: 'petal-market.firebasestorage.app',
     iosBundleId: 'com.petalmarket.groceryApp',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDT4npK7fiG8qRjgjVFFeC2KrN2w_QbQGM',
+    appId: '1:265478489375:web:b43c6e49d26af001a5dc2a',
+    messagingSenderId: '265478489375',
+    projectId: 'petal-market',
+    authDomain: 'petal-market.firebaseapp.com',
+    storageBucket: 'petal-market.firebasestorage.app',
+    measurementId: 'G-C9FH1PJWK2',
   );
 }
