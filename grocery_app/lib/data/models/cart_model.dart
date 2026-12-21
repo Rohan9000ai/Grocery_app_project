@@ -15,11 +15,10 @@ class CartModel {
   bool get isEmpty => items.isEmpty;
 
   // Number of pieces ("3 items" in the cart header).
-  int get totalItems => items.fold<int>(0, (sum, item) => sum + item.qty);
+  int get totalItems => items.fold<int>(0, (total, item) => total + item.qty);
 
   // Sum of all line totals, before delivery fee.
-  double get subtotal =>
-      items.fold<double>(0, (sum, item) => sum + item.lineTotal);
+  double get subtotal => items.fold<double>(0, (total, item) => total + item.lineTotal);
 
   factory CartModel.fromMap(Map<String, dynamic> map) {
     final list = (map['items'] as List? ?? []);

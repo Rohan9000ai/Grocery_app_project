@@ -42,7 +42,7 @@ class OrderModel {
   });
 
   // Total number of pieces in the order ("3 items").
-  int get totalItems => items.fold<int>(0, (sum, item) => sum + item.qty);
+  int get totalItems => items.fold<int>(0, (total, item) => total + item.qty);
 
   factory OrderModel.fromMap(Map<String, dynamic> map) {
     final itemList = (map['items'] as List? ?? []);

@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -15,13 +14,13 @@ class StorageService {
 
   // Uploads an image and returns its download url.
   // path comes from StoragePaths, e.g. StoragePaths.categoryImage(id).
-  Future<String> uploadImage({
+    Future<String> uploadImage({
     required String path,
     required Uint8List bytes,
   }) async {
-    final maxBytes = AppConstants.maxImageSizeKb * 1024;
+    const maxBytes = AppConstants.maxImageSizeKb * 1024;
     if (bytes.lengthInBytes > maxBytes) {
-      throw AppException(
+      throw const AppException(
         'Image is too big. Please choose one under '
         '${AppConstants.maxImageSizeKb} KB.',
       );
