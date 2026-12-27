@@ -60,7 +60,10 @@ final functionsServiceProvider = Provider<FunctionsService>(
 // ---------- Repositories (what the rest of the app talks to) ----------
 
 final userRepositoryProvider = Provider<UserRepository>(
-  (ref) => UserRepository(ref.watch(firestoreServiceProvider)),
+  (ref) => UserRepository(
+    ref.watch(firestoreServiceProvider),
+    ref.watch(functionsServiceProvider),
+  ),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(

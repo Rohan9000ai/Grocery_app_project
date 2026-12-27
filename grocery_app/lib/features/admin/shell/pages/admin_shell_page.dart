@@ -5,6 +5,7 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/dev_tools_card.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 // PLACEHOLDER. The real admin shell (drawer / bottom nav) is built later.
@@ -17,11 +18,10 @@ class AdminShellPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Admin shell')),
-      body: Center(
-        child: Padding(
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimensions.paddingLarge),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Hello admin, ${user?.name ?? ''}',
@@ -34,6 +34,8 @@ class AdminShellPage extends ConsumerWidget {
                 label: 'Log out',
                 onPressed: () => ref.read(authRepositoryProvider).logout(),
               ),
+              const SizedBox(height: AppDimensions.paddingLarge),
+              const DevToolsCard(),
             ],
           ),
         ),
