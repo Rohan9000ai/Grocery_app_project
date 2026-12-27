@@ -1,6 +1,14 @@
-// All screen paths in one place. We add more here as we build screens.
+// All screen paths in one place.
 class RouteNames {
   RouteNames._();
 
-  static const String home = '/';
+  // Before login
+  static const String splash = '/splash';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String forgotPassword = '/forgot-password';
+
+  // After login (one area per role)
+  static const String customerHome = '/customer';
+  static const String adminHome = '/admin';
 }

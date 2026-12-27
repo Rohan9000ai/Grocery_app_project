@@ -1,16 +1,65 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/customer/home/presentation/pages/home_page.dart';
+import '../../features/admin/shell/pages/admin_shell_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/signup_page.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/customer/shell/pages/customer_shell_page.dart';
+import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/splash/presentation/providers/splash_provider.dart';
+import 'route_guards.dart';
 import 'route_names.dart';
 
-// The router decides which screen opens for which path.
-// On Day 2 we will add login/signup and role-based redirects here.
-final GoRouter appRouter = GoRouter(
-  initialLocation: RouteNames.home,
-  routes: [
-    GoRoute(
-      path: RouteNames.home,
-      builder: (context, state) => const HomePage(),
-    ),
-  ],
-);
+// The router is a provider, so it can read the login state.
+final routerProvider = Provider<GoRouter>((ref) {
+  // Whenever the login state (or the splash timer) changes, we "poke" the
+  // router so it runs the guard again and moves the user if needed.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authStateProvider, (previous, next) => refresh.value++);
+  ref.listen(splashFinishedProvider, (previous, next) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: RouteNames.splash,
+    refreshListenable: refresh,
+
+    // Runs before every navigation. The rules live in RouteGuards.
+    redirect: (context, state) {
+      return RouteGuards.redirect(
+        auth: ref.read(authStateProvider),
+        splashDone: ref.read(splashFinishedProvider).valueOrNull ?? false,
+        location: state.matchedLocation,
+      );
+    },
+
+    routes: [
+      GoRoute(
+        path: RouteNames.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: RouteNames.login,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: RouteNames.signup,
+        builder: (context, state) => const SignupPage(),
+      ),
+      GoRoute(
+        path: RouteNames.forgotPassword,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: RouteNames.customerHome,
+        builder: (context, state) => const CustomerShellPage(),
+      ),
+      GoRoute(
+        path: RouteNames.adminHome,
+        builder: (context, state) => const AdminShellPage(),
+      ),
+    ],
+  );
+});
