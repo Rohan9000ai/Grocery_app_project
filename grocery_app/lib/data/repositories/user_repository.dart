@@ -1,12 +1,14 @@
 import '../../core/constants/firestore_paths.dart';
 import '../models/user_model.dart';
 import '../services/firestore_service.dart';
+import '../services/functions_service.dart';
 
 // Everything about the "users" collection.
 class UserRepository {
   final FirestoreService _firestore;
+  final FunctionsService _functions;
 
-  UserRepository(this._firestore);
+  UserRepository(this._firestore, this._functions);
 
   // users/{uid}
   String _docPath(String uid) => '${FirestorePaths.users}/$uid';
@@ -39,5 +41,20 @@ class UserRepository {
     await createUser(
       UserModel(id: uid, name: name, email: email, createdAt: DateTime.now()),
     );
+  }
+
+  // ---------- Admin role (dev tool for now) ----------
+  // The real work happens on the server in the setAdminRole function.
+  // The server refuses the call unless the caller is already an admin.
+
+  Future<void> promoteToAdmin(String email) => _setAdminRole(email, true);
+
+  Future<void> removeAdmin(String email) => _setAdminRole(email, false);
+
+  Future<void> _setAdminRole(String email, bool makeAdmin) async {
+    await _functions.call('setAdminRole', {
+      'email': email.trim(),
+      'makeAdmin': makeAdmin,
+    });
   }
 }

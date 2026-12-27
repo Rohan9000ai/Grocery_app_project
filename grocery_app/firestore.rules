@@ -1,12 +1,127 @@
 rules_version = '2';
 
-// PLACEHOLDER RULES (Day 1 only).
-// Any logged-in user can read and write. We replace this with real
-// role-based rules before adding real data.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+
+    // ---------- Helper functions ----------
+
+    function isSignedIn() {
+      return request.auth != null;
     }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // The admin flag comes from the secure login token.
+    // Only our setAdminRole function (or the first-admin script) can set it.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // The only fields a user document may contain.
+    function hasOnlyUserFields() {
+      return request.resource.data.keys().hasOnly(
+        ['name', 'email', 'phone', 'role', 'addresses', 'createdAt', 'fcmToken']
+      );
+    }
+
+    // ---------- users ----------
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // You can create only YOUR profile, and only as a customer.
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'customer'
+        && hasOnlyUserFields();
+
+      // You can edit your own profile, but you can never change your role.
+      allow update: if isOwner(uid)
+        && request.resource.data.role == resource.data.role
+        && hasOnlyUserFields();
+
+      allow delete: if false;
+
+      match /favorites/{productId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ---------- Store catalog: signed-in users read, only admin writes ----------
+
+    match /categories/{categoryId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+
+      match /variants/{variantId} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+      }
+
+      match /reviews/{reviewId} {
+        allow read: if isSignedIn();
+        // One review per user: the document id is the user's uid.
+        allow create, update: if isOwner(reviewId)
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5;
+        allow delete: if isOwner(reviewId) || isAdmin();
+      }
+    }
+
+    // ---------- carts: private to the owner ----------
+
+    match /carts/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ---------- orders ----------
+
+    match /orders/{orderId} {
+      // A customer sees own orders. An admin sees all.
+      allow read: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      // A customer can place an order only for themselves, as "placed".
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'placed';
+
+      // Admin can change anything. A customer can only cancel,
+      // and only before the order is packed.
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && resource.data.userId == request.auth.uid
+            && resource.data.status in ['placed', 'confirmed']
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'statusHistory', 'updatedAt']));
+
+      allow delete: if false;
+    }
+
+    // ---------- reports: admin only ----------
+
+    match /reports/{reportId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Anything not listed above is denied automatically.
   }
 }
