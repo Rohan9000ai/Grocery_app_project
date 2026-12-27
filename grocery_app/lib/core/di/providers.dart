@@ -1,13 +1,9 @@
-// Global Riverpod providers will live here.
-//
-// Day 2 will add: FirebaseAuth, FirebaseFirestore and FirebaseStorage
-// providers, so the rest of the app never creates them directly.import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../data/services/auth_service.dart';
