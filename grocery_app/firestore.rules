@@ -13,10 +13,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // The admin flag comes from the secure login token.
-    // Only our setAdminRole function (or the first-admin script) can set it.
+    // An admin is a user whose profile document says role == 'admin'.
+    // Users cannot edit their own role (see the users rules below),
+    // so only the project owner can create admins, from the console.
     function isAdmin() {
-      return isSignedIn() && request.auth.token.admin == true;
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     // The only fields a user document may contain.
