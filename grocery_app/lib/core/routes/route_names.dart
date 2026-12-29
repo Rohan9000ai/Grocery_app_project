@@ -11,4 +11,9 @@ class RouteNames {
   // After login (one area per role)
   static const String customerHome = '/customer';
   static const String adminHome = '/admin';
+
+  // Admin: categories
+  static const String adminCategoryNew = '/admin/categories/new';
+  static const String adminCategoryEdit = '/admin/categories/:id';
+  static String adminCategoryEditPath(String id) => '/admin/categories/$id';
 }

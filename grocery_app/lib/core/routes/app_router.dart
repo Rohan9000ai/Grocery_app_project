@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/categories/presentation/pages/add_edit_category_page.dart';
 import '../../features/admin/shell/pages/admin_shell_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -59,6 +60,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.adminHome,
         builder: (context, state) => const AdminShellPage(),
+      ),
+
+      // Admin category form. "new" must come BEFORE ":id",
+      // otherwise "new" would be read as an id.
+      GoRoute(
+        path: RouteNames.adminCategoryNew,
+        builder: (context, state) => const AddEditCategoryPage(),
+      ),
+      GoRoute(
+        path: RouteNames.adminCategoryEdit,
+        builder: (context, state) =>
+            AddEditCategoryPage(categoryId: state.pathParameters['id']),
       ),
     ],
   );

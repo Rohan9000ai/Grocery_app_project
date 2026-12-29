@@ -8,6 +8,14 @@ extension StringExtensions on String {
     if (isEmpty) return this;
     return this[0].toUpperCase() + substring(1);
   }
+
+  // "Dairy & eggs" -> "dairy-eggs" (a url-friendly name)
+  String get slug {
+    return toLowerCase()
+        .trim()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+  }
 }
 
 extension ContextExtensions on BuildContext {

@@ -1,44 +1,61 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/providers.dart';
-import '../../../../core/theme/app_dimensions.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/dev_tools_card.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../categories/presentation/pages/admin_categories_page.dart';
+import '../widgets/admin_drawer.dart';
 
-// PLACEHOLDER. The real admin shell (drawer / bottom nav) is built later.
-class AdminShellPage extends ConsumerWidget {
+// The admin screen frame: top bar + side drawer + the selected section.
+class AdminShellPage extends StatefulWidget {
   const AdminShellPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authStateProvider).user;
+  State<AdminShellPage> createState() => _AdminShellPageState();
+}
 
+class _AdminShellPageState extends State<AdminShellPage> {
+  // Categories is the first finished section, so the admin starts there.
+  AdminSection _section = AdminSection.categories;
+
+  Widget _body() {
+    switch (_section) {
+      case AdminSection.categories:
+        return const AdminCategoriesPage();
+      default:
+        // The other sections are built on later days.
+        return _ComingSoon(section: _section);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Admin shell')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          child: Column(
-            children: [
-              Text(
-                'Hello admin, ${user?.name ?? ''}',
-                style: AppTextStyles.headlineMedium,
-              ),
-              const SizedBox(height: AppDimensions.paddingSmall),
-              Text('Role: ${user?.role ?? ''}', style: AppTextStyles.bodyMuted),
-              const SizedBox(height: AppDimensions.paddingLarge),
-              AppButton(
-                label: 'Log out',
-                onPressed: () => ref.read(authRepositoryProvider).logout(),
-              ),
-              const SizedBox(height: AppDimensions.paddingLarge),
-              const DevToolsCard(),
-            ],
-          ),
-        ),
+      appBar: AppBar(title: Text(_section.label)),
+      // The menu (hamburger) button appears automatically because of the drawer.
+      drawer: AdminDrawer(
+        selected: _section,
+        onSelect: (section) => setState(() => _section = section),
+      ),
+      body: SafeArea(child: _body()),
+    );
+  }
+}
+
+class _ComingSoon extends StatelessWidget {
+  final AdminSection section;
+
+  const _ComingSoon({required this.section});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(section.icon, size: 48, color: AppColors.fieldBorder),
+          const SizedBox(height: 12),
+          Text('${section.label} is coming soon', style: AppTextStyles.title),
+        ],
       ),
     );
   }
