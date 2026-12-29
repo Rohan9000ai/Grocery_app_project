@@ -22,6 +22,18 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // A category document must look right before it can be saved.
+    function validCategory() {
+      let d = request.resource.data;
+      return d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 50
+        && d.mainImageUrl is string
+        && d.mainImageUrl.size() > 0
+        && d.displayOrder is int
+        && d.isActive is bool;
+    }
+
     // The only fields a user document may contain.
     function hasOnlyUserFields() {
       return request.resource.data.keys().hasOnly(
@@ -55,7 +67,10 @@ service cloud.firestore {
 
     match /categories/{categoryId} {
       allow read: if isSignedIn();
-      allow write: if isAdmin();
+
+      // Only an admin can write, and only well-formed data.
+      allow create, update: if isAdmin() && validCategory();
+      allow delete: if isAdmin();
     }
 
     match /banners/{bannerId} {
