@@ -13,6 +13,7 @@ import '../../data/services/messaging_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/services/image_upload_service.dart';
+import '../../data/repositories/banner_repository.dart';
 
 // Global providers. Each object is created ONCE here, and every other file
 // asks for it through Riverpod. Nobody calls FirebaseAuth.instance directly.
@@ -81,4 +82,8 @@ final imageUploadServiceProvider = Provider<ImageUploadService>(
 
 final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => CategoryRepository(ref.watch(firestoreServiceProvider)),
+);
+
+final bannerRepositoryProvider = Provider<BannerRepository>(
+  (ref) => BannerRepository(ref.watch(firestoreServiceProvider)),
 );

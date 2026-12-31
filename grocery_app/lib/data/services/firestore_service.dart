@@ -69,7 +69,13 @@ class FirestoreService {
   Future<void> deleteDoc(String path) {
     return _db.doc(path).delete();
   }
-
+  // Changes several documents in ONE step: they all change, or none does.
+  // updates = {documentPath: {field: newValue}}
+  Future<void> updateMany(Map<String, Map<String, dynamic>> updates) {
+    final batch = _db.batch();
+    updates.forEach((path, data) => batch.update(_db.doc(path), data));
+    return batch.commit();
+  }
   // Makes a new document id without saving anything yet.
   // Useful when we need the id first (for example to name an image).
   String newId(String collectionPath) {

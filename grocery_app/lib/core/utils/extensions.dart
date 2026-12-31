@@ -25,3 +25,16 @@ extension ContextExtensions on BuildContext {
   // Instead of Theme.of(context).textTheme
   TextTheme get textTheme => Theme.of(this).textTheme;
 }
+
+extension ListExtensions<T> on List<T> {
+  // Returns a new list with one item moved to a new place.
+  // newIndex is read the way ReorderableListView reports it: when dragging
+  // downward it counts the item that is being moved, so we subtract one.
+  List<T> moved(int oldIndex, int newIndex) {
+    final list = [...this];
+    final item = list.removeAt(oldIndex);
+    final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
+    list.insert(target, item);
+    return list;
+  }
+}
