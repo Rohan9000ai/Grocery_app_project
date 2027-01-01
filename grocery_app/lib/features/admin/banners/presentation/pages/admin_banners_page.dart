@@ -14,6 +14,7 @@ import '../../../categories/presentation/providers/admin_categories_provider.dar
 import '../providers/admin_banners_provider.dart';
 import '../widgets/banner_form_sheet.dart';
 import '../widgets/banner_order_reorder.dart';
+import '../../../../../shared/widgets/empty_state_widget.dart';
 
 // The banner list inside the admin shell (no Scaffold: the shell has it).
 class AdminBannersPage extends ConsumerWidget {
@@ -72,7 +73,11 @@ class AdminBannersPage extends ConsumerWidget {
         if (list.isEmpty) {
           return ListView(
             padding: const EdgeInsets.all(AppDimensions.padding),
-            children: [header, const _EmptyState()],
+            children: [header, const EmptyStateWidget(
+  icon: Icons.view_carousel_outlined,
+  title: 'No banners yet',
+  message: 'Without banners, the home screen shows no slides.',
+)],
           );
         }
 
@@ -136,30 +141,6 @@ class _Header extends StatelessWidget {
           AppButton(label: 'Add banner', trailingIcon: Icons.add, onPressed: onAdd),
           const SizedBox(height: AppDimensions.padding),
           Text('$count banners', style: AppTextStyles.bodyMuted),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Column(
-        children: [
-          const Icon(Icons.view_carousel_outlined, size: 48, color: AppColors.fieldBorder),
-          const SizedBox(height: 12),
-          Text('No banners yet', style: AppTextStyles.title),
-          const SizedBox(height: 4),
-          Text(
-            'Without banners, the home screen shows no slides.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMuted,
-          ),
         ],
       ),
     );

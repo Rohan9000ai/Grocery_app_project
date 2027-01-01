@@ -12,6 +12,7 @@ import '../../../../../shared/widgets/error_state_widget.dart';
 import '../../../../../shared/widgets/loading_indicator.dart';
 import '../providers/admin_categories_provider.dart';
 import '../widgets/admin_category_tile.dart';
+import '../../../../../shared/widgets/empty_state_widget.dart';
 
 // The category list inside the admin shell (no Scaffold: the shell has it).
 class AdminCategoriesPage extends ConsumerWidget {
@@ -56,7 +57,11 @@ class AdminCategoriesPage extends ConsumerWidget {
           Text('${list.length} categories', style: AppTextStyles.bodyMuted),
           const SizedBox(height: 8),
           if (list.isEmpty)
-            const _EmptyState()
+            const EmptyStateWidget(
+  icon: Icons.dashboard_customize_outlined,
+  title: 'No categories yet',
+  message: 'Add your first category to get started.',
+)
           else
             for (final category in list)
               Padding(
@@ -68,26 +73,6 @@ class AdminCategoriesPage extends ConsumerWidget {
                   ),
                 ),
               ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          const Icon(Icons.dashboard_customize_outlined, size: 48, color: AppColors.fieldBorder),
-          const SizedBox(height: 12),
-          Text('No categories yet', style: AppTextStyles.title),
-          const SizedBox(height: 4),
-          Text('Add your first aisle to get started.', style: AppTextStyles.bodyMuted),
         ],
       ),
     );

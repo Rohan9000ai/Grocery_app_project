@@ -33,3 +33,9 @@ functions/lib/
 
 # OS files
 .DS_Store
+
+# Rules tests and emulator logs
+rules_test/node_modules/
+firestore-debug.log
+ui-debug.log
+firebase-debug.*.log
