@@ -13,6 +13,7 @@ import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/splash/presentation/providers/splash_provider.dart';
 import 'route_guards.dart';
 import 'route_names.dart';
+import '../../features/admin/products/presentation/pages/admin_add_item_page.dart';
 
 // The router is a provider, so it can read the login state.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -72,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RouteNames.adminCategoryEdit,
         builder: (context, state) =>
             AddEditCategoryPage(categoryId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: RouteNames.adminItemNew,
+        builder: (context, state) => const AdminAddItemPage(),
       ),
     ],
   );

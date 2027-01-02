@@ -76,6 +76,17 @@ class FirestoreService {
     updates.forEach((path, data) => batch.update(_db.doc(path), data));
     return batch.commit();
   }
+  // Saves several writes in ONE step: they all succeed, or none does.
+  // Example:
+  //   await firestore.runBatch((batch) {
+  //     batch.set('products/p1', {...});
+  //     batch.addToNumber('categories/c1', 'productCount', 1);
+  //   });
+  Future<void> runBatch(void Function(BatchBuilder batch) build) {
+    final builder = BatchBuilder(_db);
+    build(builder);
+    return builder.commit();
+  }
   // Makes a new document id without saving anything yet.
   // Useful when we need the id first (for example to name an image).
   String newId(String collectionPath) {
@@ -97,4 +108,30 @@ class FirestoreService {
   Map<String, dynamic> _docToMap(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     return {...doc.data(), 'id': doc.id};
   }
+}
+// Collects writes so they can be saved together (see FirestoreService.runBatch).
+class BatchBuilder {
+  final FirebaseFirestore _db;
+  final WriteBatch _batch;
+
+  BatchBuilder(this._db) : _batch = _db.batch();
+
+  void set(String path, Map<String, dynamic> data) {
+    _batch.set(_db.doc(path), data);
+  }
+
+  void update(String path, Map<String, dynamic> data) {
+    _batch.update(_db.doc(path), data);
+  }
+
+  void delete(String path) {
+    _batch.delete(_db.doc(path));
+  }
+
+  // Adds to (or subtracts from) a number without reading it first.
+  void addToNumber(String path, String field, int by) {
+    _batch.update(_db.doc(path), {field: FieldValue.increment(by)});
+  }
+
+  Future<void> commit() => _batch.commit();
 }

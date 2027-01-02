@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/routes/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../banners/presentation/pages/admin_banners_page.dart';
 import '../../categories/presentation/pages/admin_categories_page.dart';
 import '../widgets/admin_drawer.dart';
@@ -24,6 +27,8 @@ class _AdminShellPageState extends State<AdminShellPage> {
         return const TabBarView(
           children: [AdminCategoriesPage(), AdminBannersPage()],
         );
+      case AdminSection.items:
+        return const _ItemsStart();
       default:
         // The other sections are built on later days.
         return _ComingSoon(section: _section);
@@ -55,6 +60,27 @@ class _AdminShellPageState extends State<AdminShellPage> {
 
     // The tab bar and its pages need a "controller" above them.
     return hasTabs ? DefaultTabController(length: 2, child: scaffold) : scaffold;
+  }
+}
+
+// Temporary start page of the Items section (replaced by the item list on Day 9).
+class _ItemsStart extends StatelessWidget {
+  const _ItemsStart();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        EmptyStateWidget(
+          icon: Icons.inventory_2_outlined,
+          title: 'Your shelves start here',
+          message: 'The full item list arrives next. For now, you can add items.',
+          actionLabel: 'Add item',
+          onAction: () => context.push(RouteNames.adminItemNew),
+        ),
+      ],
+    );
   }
 }
 

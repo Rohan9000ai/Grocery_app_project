@@ -16,4 +16,6 @@ class RouteNames {
   static const String adminCategoryNew = '/admin/categories/new';
   static const String adminCategoryEdit = '/admin/categories/:id';
   static String adminCategoryEditPath(String id) => '/admin/categories/$id';
+    // Admin: items (products)
+  static const String adminItemNew = '/admin/items/new';
 }

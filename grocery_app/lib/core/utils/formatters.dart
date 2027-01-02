@@ -19,6 +19,20 @@ class Formatters {
     return '${kg.toString().replaceAll('.0', '')}kg';
   }
 
+  // The opposite of weight(): "500g" -> 500,  "1kg" -> 1000,  "1.5 kg" -> 1500.
+  // Text we cannot read (for example "2 pcs") gives 0.
+  static int parseWeight(String label) {
+    final match = RegExp(
+      r'^\s*(\d+(?:\.\d+)?)\s*(kg|g)\s*$',
+      caseSensitive: false,
+    ).firstMatch(label);
+    if (match == null) return 0;
+
+    final number = double.parse(match.group(1)!);
+    final isKg = match.group(2)!.toLowerCase() == 'kg';
+    return (isKg ? number * 1000 : number).round();
+  }
+
   // Example: "10 Dec 2026, 10:42 AM"
   static String dateTime(DateTime date) {
     return DateFormat('d MMM yyyy, h:mm a').format(date);
