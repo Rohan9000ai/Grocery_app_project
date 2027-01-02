@@ -244,3 +244,46 @@ describe('Orders', () => {
     await assertFails(deleteDoc(doc(asAdmin(), 'orders', 'o1')));
   });
 });
+
+describe('Products and variants', () => {
+  const validProduct = {
+    name: 'Everyday Packet',
+    nameLower: 'everyday packet',
+    description: '',
+    categoryId: 'c1', // the category seeded at the top of this file
+    images: ['https://example.com/a.jpg'],
+    isActive: true,
+    minPrice: 150,
+    totalStock: 240,
+  };
+
+  const validVariant = { label: '500g', weightGrams: 500, price: 350, stock: 80, isActive: true };
+
+  it('admin can create a product and a size for it', async () => {
+    const db = asAdmin();
+    await assertSucceeds(setDoc(doc(db, 'products', 'new'), validProduct));
+    await assertSucceeds(setDoc(doc(db, 'products', 'new', 'variants', 'v1'), validVariant));
+  });
+
+  it('a product must belong to an existing category', async () => {
+    const broken = { ...validProduct, categoryId: 'does-not-exist' };
+    await assertFails(setDoc(doc(asAdmin(), 'products', 'new'), broken));
+  });
+
+  it('a product cannot have more than 5 photos', async () => {
+    const broken = { ...validProduct, images: Array(6).fill('https://example.com/x.jpg') };
+    await assertFails(setDoc(doc(asAdmin(), 'products', 'new'), broken));
+  });
+
+  it('a size needs a price above zero and stock that is not negative', async () => {
+    const db = asAdmin();
+    await assertFails(setDoc(doc(db, 'products', 'p1', 'variants', 'v1'), { ...validVariant, price: 0 }));
+    await assertFails(setDoc(doc(db, 'products', 'p1', 'variants', 'v2'), { ...validVariant, stock: -1 }));
+  });
+
+  it('a customer cannot create a product or a size', async () => {
+    const db = asCustomer();
+    await assertFails(setDoc(doc(db, 'products', 'new'), validProduct));
+    await assertFails(setDoc(doc(db, 'products', 'p1', 'variants', 'v1'), validVariant));
+  });
+});
